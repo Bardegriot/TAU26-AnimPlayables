@@ -999,12 +999,20 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 5641815399671219169, guid: 0a48324b97027a7f298c2b64471b6eef, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6062336048975691396, guid: 0a48324b97027a7f298c2b64471b6eef, type: 3}
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: 40db3173a05ae3242b1c182a09b0a183, type: 2}
     - target: {fileID: 6062336048975691396, guid: 0a48324b97027a7f298c2b64471b6eef, type: 3}
       propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7974601666162076384, guid: 0a48324b97027a7f298c2b64471b6eef, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8878988344216023102, guid: 0a48324b97027a7f298c2b64471b6eef, type: 3}
