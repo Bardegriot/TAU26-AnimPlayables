@@ -96,7 +96,7 @@ public class PlayableTest : MonoBehaviour
                 Vector3 toTarget = _targetPosition - transform.position;
                 toTarget.y = 0;
                 
-                if (toTarget.magnitude > 0.1f)
+                if (toTarget.magnitude > 0.5f)
                 {
                     _controller.Move(toTarget.normalized * Time.deltaTime *
                                      _tickRate * _approachSpeed);
