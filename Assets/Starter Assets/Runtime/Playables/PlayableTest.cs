@@ -18,17 +18,17 @@ public class PlayableTest : MonoBehaviour
         _graph = PlayableGraph.Create("PlayableTest");
         _graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
         var outputPlayable = AnimationPlayableOutput.Create(_graph, "AnimationPlayableOutput", _animator);
-        //var firstTestAnimationPlayable = AnimationClipPlayable.Create(_graph, _animationClip);
-        var secondTestAnimationPlayable = AnimationClipPlayable.Create(_graph, _secondAnimationClip);
 
-        var animatorControllerPlayable = AnimatorControllerPlayable.Create(_graph, _animatorController);
-
-        _animPlayableMixer = AnimationMixerPlayable.Create(_graph, 2);
+        _animPlayableMixer = AnimationLayerMixerPlayable.Create(_graph, 2, false);
+        _animPlayableMixer.SetLayerMaskFromAvatarMask(1, _upperBodyMask);
         
-        _animPlayableMixer.ConnectInput(0, animatorControllerPlayable, 0);
+        var animatorControllerPlayable = AnimatorControllerPlayable.Create(_graph, _animatorController);
+        var secondTestAnimationPlayable = AnimationClipPlayable.Create(_graph, _secondAnimationClip);
+        
+        _graph.Connect(animatorControllerPlayable, 0, _animPlayableMixer, 0);
         _animPlayableMixer.SetInputWeight(0, 1);
         
-        _animPlayableMixer.ConnectInput(1, secondTestAnimationPlayable, 0);
+        _graph.Connect(secondTestAnimationPlayable, 0, _animPlayableMixer, 1);
         _animPlayableMixer.SetInputWeight(1, 0);
         
         outputPlayable.SetSourcePlayable(_animPlayableMixer);
@@ -41,7 +41,7 @@ public class PlayableTest : MonoBehaviour
     private void Update()
     {
         _graph.Evaluate(Time.deltaTime * _tickRate);
-        _animPlayableMixer.SetInputWeight(0, _controllerInputWeightMixer);
+        _animPlayableMixer.SetInputWeight(0, _isAvatarMaskHandled ? 1 : _controllerInputWeightMixer);
         _animPlayableMixer.SetInputWeight(1, 1 - _controllerInputWeightMixer);
         
         if(!_hasToFindIdleClip && !_hasToTransition && !_hasToFindAnimatorController)
@@ -58,7 +58,7 @@ public class PlayableTest : MonoBehaviour
         {
             _animPlayableMixer.DisconnectInput(1);
             var animationClip = AnimationClipPlayable.Create(_graph,GetRandomIdleClip());
-            _animPlayableMixer.ConnectInput(1, animationClip, 0);
+            _graph.Connect(animationClip, 0, _animPlayableMixer, 1);
             _hasToFindIdleClip = false;
             _hasToTransition = true;
             
@@ -116,7 +116,7 @@ public class PlayableTest : MonoBehaviour
     [SerializeField] private AnimationClip _secondAnimationClip;
     [SerializeField] [Range(0, 2)] private float _tickRate = 1f;
     [SerializeField] [Range(0, 1)] private float _controllerInputWeightMixer = 1f;
-    private AnimationMixerPlayable _animPlayableMixer;
+    private AnimationLayerMixerPlayable _animPlayableMixer;
     [SerializeField] private RuntimeAnimatorController _animatorController;
     
     // Transition parameters
@@ -128,6 +128,11 @@ public class PlayableTest : MonoBehaviour
     private bool _hasToFindAnimatorController;
     private float _backToAnimControllerTimer;
     [SerializeField] private float _transitionDuration = 0.5f;
+    
+    //Avatar mask
+    [Header("Avatar Mask Settings")] [SerializeField]
+    private bool _isAvatarMaskHandled;
+    [SerializeField] private AvatarMask _upperBodyMask;
     
 
     #endregion

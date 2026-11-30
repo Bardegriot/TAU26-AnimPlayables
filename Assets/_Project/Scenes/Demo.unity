@@ -1031,6 +1031,8 @@ MonoBehaviour:
   _animatorController: {fileID: 9100000, guid: 40db3173a05ae3242b1c182a09b0a183, type: 2}
   _timeBeforeRandomIdle: 2
   _transitionDuration: 1
+  _isAvatarMaskHandled: 1
+  _upperBodyMask: {fileID: 31900000, guid: ed8056dcdf8a8434486b61fcebd09ad8, type: 2}
 --- !u!1001 &4422616120449859015
 PrefabInstance:
   m_ObjectHideFlags: 0
