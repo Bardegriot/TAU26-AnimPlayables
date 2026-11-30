@@ -81,6 +81,8 @@ namespace StarterAssets
 
         // player
         private float _speed;
+        public float Speed { get { return _speed; } set { _speed = value; } 
+    }
         private float _animationBlend;
         private float _targetRotation = 0.0f;
         private float _rotationVelocity;

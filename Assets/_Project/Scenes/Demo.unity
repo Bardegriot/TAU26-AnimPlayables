@@ -178,8 +178,8 @@ Transform:
   m_GameObject: {fileID: 427064242}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.3}
-  m_LocalScale: {x: 0.25, y: 1, z: 0.5}
+  m_LocalPosition: {x: 0, y: 0.25, z: -0.3}
+  m_LocalScale: {x: 0.25, y: 1.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1167098842}
@@ -230,7 +230,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: dbf898c9f9c4a2d46aa6336e23caeb61, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -749,6 +749,7 @@ GameObject:
   - component: {fileID: 1167098840}
   - component: {fileID: 1167098839}
   - component: {fileID: 1167098843}
+  - component: {fileID: 1167098844}
   m_Layer: 0
   m_Name: Cube
   m_TagString: Untagged
@@ -802,7 +803,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: dbf898c9f9c4a2d46aa6336e23caeb61, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -865,6 +866,27 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.StarterAssets::ItemWithPlayable
   m_animationClip: {fileID: -203655887218126122, guid: c96e952c9f18a4fc5ad402a21f7cdad6, type: 3}
   m_targetPoint: {fileID: 231123639}
+--- !u!65 &1167098844
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1167098838}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 3, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1001 &1221041499
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1306,6 +1328,8 @@ MonoBehaviour:
   _isAvatarMaskHandled: 1
   _upperBodyMask: {fileID: 31900000, guid: ed8056dcdf8a8434486b61fcebd09ad8, type: 2}
   _interactionInput: 324
+  _approachSpeed: 1.5
+  _turnSpeed: 540
 --- !u!1001 &4422616120449859015
 PrefabInstance:
   m_ObjectHideFlags: 0

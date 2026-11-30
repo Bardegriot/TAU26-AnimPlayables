@@ -18,6 +18,8 @@ public class PlayableTest : MonoBehaviour
     void Start()
     {
         _controller = GetComponent<CharacterController>();
+        _thirdPersonController = GetComponent<ThirdPersonController>();
+        _inputs = GetComponent<StarterAssetsInputs>();
         _camera =  Camera.main;
         _graph = PlayableGraph.Create("PlayableTest");
         _graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
@@ -86,35 +88,58 @@ public class PlayableTest : MonoBehaviour
         
         if (_hasToPlayItemClip)
         {
-            bool isMoving = _animator.GetCurrentAnimatorStateInfo(0).fullPathHash == Animator.StringToHash("Base Layer.Idle Walk Run Blend") && _animator.GetFloat("Speed") > 0;
+            bool isMoving = _inputs.move.sqrMagnitude > 0.01f;
             _hasToTransition  = false;
-            
-            //_targetPosition
-            if(Vector3.Distance(_controller.transform.position, _targetPosition) >= 0.05f)
-            {
-                _controller.Move((_targetPosition - _controller.transform.position).normalized * Time.deltaTime * _tickRate);
-                return;
-            }
-            
-            
-            float timeCursor = Time.deltaTime * _tickRate * _transitionDuration;
-            
-            _clipDuration -= Time.deltaTime * _tickRate;
 
-            if (_clipDuration > 0f && !isMoving)
-                _controllerItemsInputWeightMixer = Mathf.MoveTowards(_controllerItemsInputWeightMixer, 1, timeCursor);
-            else
+            if (!_hasReachedTarget)
             {
-                _controllerItemsInputWeightMixer = Mathf.MoveTowards(_controllerItemsInputWeightMixer, 0, timeCursor);
-                if (_controllerItemsInputWeightMixer <= 0)
+                Vector3 toTarget = _targetPosition - transform.position;
+                toTarget.y = 0;
+                
+                if (toTarget.magnitude > 0.1f)
                 {
-                    _hasToPlayItemClip = false;
-                    Debug.Log($"Exiting item animation");
+                    _controller.Move(toTarget.normalized * Time.deltaTime *
+                                     _tickRate * _approachSpeed);
+                    _animator.SetFloat("Speed", _controller.velocity.magnitude);
+                    RotateTowards(toTarget);
+                }
+                else
+                {
+                    Vector3 toItem = _lookAtPosition - transform.position;
+                    toItem.y = 0;
+                    if (RotateTowards(toItem))
+                    {
+                        _hasReachedTarget = true;
+                        _thirdPersonController.MoveSpeed = 2f;
+                        _thirdPersonController.enabled = true; 
+                        _itemAnimationClip.SetTime(0);
+                        _itemAnimationClip.Play();
+                    }
+                    
                 }
             }
-            
+
+            else
+            {
+                float timeCursor = Time.deltaTime * _tickRate * _transitionDuration;
+                _clipDuration -= Time.deltaTime * _tickRate;
+
+                if (_clipDuration > 0f && !isMoving)
+                    _controllerItemsInputWeightMixer =
+                        Mathf.MoveTowards(_controllerItemsInputWeightMixer, 1, timeCursor);
+                else
+                {
+                    _controllerItemsInputWeightMixer =
+                        Mathf.MoveTowards(_controllerItemsInputWeightMixer, 0, timeCursor);
+                    if (_controllerItemsInputWeightMixer <= 0)
+                    {
+                        _hasToPlayItemClip = false;
+                        _hasReachedTarget = false;
+                        Debug.Log($"Exiting item animation");
+                    }
+                }
+            }
         }
-        
 
         if (_hasToFindAnimatorController)
         {
@@ -135,15 +160,26 @@ public class PlayableTest : MonoBehaviour
             
             if (Physics.Raycast(new Vector3(0.5f, 0.5f, 0f) + transform.position, transform.forward, out RaycastHit hit, 3) && hit.collider.TryGetComponent(out ItemWithPlayable item))
             {
-                Debug.Log($"Hit {hit.transform.name}");
                 _targetPosition = item.m_targetPoint.position;
+                _lookAtPosition = item.m_targetPoint.position;
+                _thirdPersonController.Speed = 0;
+                _thirdPersonController.enabled = false; 
                 _animPlayableMixer.DisconnectInput(2);
-                var animationClip = AnimationClipPlayable.Create(_graph,GetItemClip(item));
-                _graph.Connect(animationClip, 0, _animPlayableMixer, 2);
+                _itemAnimationClip = AnimationClipPlayable.Create(_graph,GetItemClip(item));
+                _itemAnimationClip.Pause();
+                _graph.Connect(_itemAnimationClip, 0, _animPlayableMixer, 2);
                 _hasToFindIdleClip = false;
                 _hasToPlayItemClip = true;
             }
         }
+    }
+
+    private bool RotateTowards(Vector3 direction)
+    {
+        if(direction.sqrMagnitude < 0.0001f) return true;
+        Quaternion target = Quaternion.LookRotation(direction);
+        transform.rotation = Quaternion.RotateTowards(transform.rotation, target, Time.deltaTime * _tickRate * _turnSpeed);
+        return Quaternion.Angle(transform.rotation, target) < 2f;
     }
     
     void OnDestroy()
@@ -157,7 +193,6 @@ public class PlayableTest : MonoBehaviour
         _clipDuration = _animationClipList[randomIndex].length;
         Debug.Log($"Clip from {randomIndex} is {_animationClipList[randomIndex].name}");
         return _animationClipList[randomIndex];
-        
     }
     
     private AnimationClip GetItemClip(ItemWithPlayable item)
@@ -165,7 +200,6 @@ public class PlayableTest : MonoBehaviour
         _clipDuration = item.m_animationClip.length;
         Debug.Log($"Clip from {item} is {item.m_animationClip}");
         return item.m_animationClip;
-        
     }
     
     #endregion
@@ -178,7 +212,7 @@ public class PlayableTest : MonoBehaviour
     [SerializeField] private AnimationClip _secondAnimationClip;
     [SerializeField] [Range(0, 2)] private float _tickRate = 1f;
     [SerializeField] [Range(0, 1)] private float _controllerInputWeightMixer = 1f;
-    private float _controllerItemsInputWeightMixer = 1f;
+    private float _controllerItemsInputWeightMixer = 0f;
     private AnimationLayerMixerPlayable _animPlayableMixer;
     [SerializeField] private RuntimeAnimatorController _animatorController;
     
@@ -203,6 +237,14 @@ public class PlayableTest : MonoBehaviour
     private Camera _camera;
     [SerializeField] private KeyCode _interactionInput = KeyCode.Mouse1;
     private Vector3 _targetPosition;
+    private AnimationClipPlayable _itemAnimationClip;
+    private bool _hasReachedTarget;
+    
+    private ThirdPersonController _thirdPersonController;
+    private StarterAssetsInputs _inputs;
+    private Vector3 _lookAtPosition;
+    [SerializeField] private float _approachSpeed = 1.5f;
+    [SerializeField] private float _turnSpeed = 540f;
 
     #endregion
 }
