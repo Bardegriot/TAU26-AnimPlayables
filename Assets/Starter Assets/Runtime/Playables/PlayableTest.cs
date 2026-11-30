@@ -28,9 +28,11 @@ public class PlayableTest : MonoBehaviour
         var animatorControllerPlayable = AnimatorControllerPlayable.Create(_graph, _animatorController);
         var secondTestAnimationPlayable = AnimationClipPlayable.Create(_graph, _secondAnimationClip);
         
+        //_animPlayableMixer.ConnectInput(0, animatorControllerPlayable, 0);
         _graph.Connect(animatorControllerPlayable, 0, _animPlayableMixer, 0);
         _animPlayableMixer.SetInputWeight(0, 1);
         
+        //_animPlayableMixer.ConnectInput(0, secondTestAnimationPlayable, 1);
         _graph.Connect(secondTestAnimationPlayable, 0, _animPlayableMixer, 1);
         _animPlayableMixer.SetInputWeight(1, 0);
         
