@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using StarterAssets;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
@@ -15,6 +16,8 @@ public class PlayableTest : MonoBehaviour
     }
     void Start()
     {
+        _controller = GetComponent<CharacterController>();
+        
         _graph = PlayableGraph.Create("PlayableTest");
         _graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
         var outputPlayable = AnimationPlayableOutput.Create(_graph, "AnimationPlayableOutput", _animator);
@@ -66,20 +69,21 @@ public class PlayableTest : MonoBehaviour
 
         if (_hasToTransition)
         {
-            _controllerInputWeightMixer = Mathf.MoveTowards(_controllerInputWeightMixer, 0, Time.deltaTime * _transitionDuration);
+            _controllerInputWeightMixer = Mathf.MoveTowards(_controllerInputWeightMixer, 0, Time.deltaTime * _tickRate * _transitionDuration);
             
             _clipDuration -= Time.deltaTime;
 
-            if (_clipDuration <= 0f)
+            if (_clipDuration <= 0f || (_animator.GetCurrentAnimatorStateInfo(0).fullPathHash == Animator.StringToHash("Base Layer.Idle Walk Run Blend") && _animator.GetFloat("Speed") > 0))
             {
                 _hasToTransition = false;
                 _hasToFindAnimatorController  = true;
+                Debug.Log($"Exiting animation");
             }
         }
 
         if (_hasToFindAnimatorController)
         {
-            _controllerInputWeightMixer = Mathf.MoveTowards(_controllerInputWeightMixer, 1, Time.deltaTime * _transitionDuration);
+            _controllerInputWeightMixer = Mathf.MoveTowards(_controllerInputWeightMixer, 1, Time.deltaTime * _tickRate * _transitionDuration);
             
             _backToAnimControllerTimer += Time.deltaTime;
 
@@ -99,7 +103,6 @@ public class PlayableTest : MonoBehaviour
     private AnimationClip GetRandomIdleClip()
     {
         int randomIndex = Random.Range(0, _animationClipList.Count);
-        
         _clipDuration = _animationClipList[randomIndex].length;
         Debug.Log($"Clip from {randomIndex} is {_animationClipList[randomIndex].name}");
         return _animationClipList[randomIndex];
@@ -133,7 +136,8 @@ public class PlayableTest : MonoBehaviour
     [Header("Avatar Mask Settings")] [SerializeField]
     private bool _isAvatarMaskHandled;
     [SerializeField] private AvatarMask _upperBodyMask;
-    
+    private CharacterController _controller;
+
 
     #endregion
 }
