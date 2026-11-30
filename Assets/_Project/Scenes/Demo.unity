@@ -1022,15 +1022,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.StarterAssets::PlayableTest
   _animationClipList:
   - {fileID: -203655887218126122, guid: 4f14aae80845e133ab2b219d645038cd, type: 3}
-  - {fileID: -203655887218126122, guid: 9479013ff6836c50ebeea0498d587e3b, type: 3}
+  - {fileID: -203655887218126122, guid: 68c891d4a54ad4a3196fcb4a0be036d9, type: 3}
   - {fileID: -203655887218126122, guid: 85101eb555189ad8799ec4fe66a2cd9b, type: 3}
   - {fileID: -203655887218126122, guid: 2b9bada52a595121bbaf13b8bbe27ce4, type: 3}
   _secondAnimationClip: {fileID: -203655887218126122, guid: 06c863b7ddf57771b889c1a3ca706a49, type: 3}
   _tickRate: 1
   _controllerInputWeightMixer: 1
   _animatorController: {fileID: 9100000, guid: 40db3173a05ae3242b1c182a09b0a183, type: 2}
-  _timeBeforeRandomIdle: 4
-  _transitionDuration: 0.5
+  _timeBeforeRandomIdle: 2
+  _transitionDuration: 1
 --- !u!1001 &4422616120449859015
 PrefabInstance:
   m_ObjectHideFlags: 0

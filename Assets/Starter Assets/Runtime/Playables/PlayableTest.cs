@@ -98,10 +98,10 @@ public class PlayableTest : MonoBehaviour
 
     private AnimationClip GetRandomIdleClip()
     {
-        int randomIndex = Random.Range(0, _animationClipList.Count - 1);
-        randomIndex = Mathf.Clamp(randomIndex, 0, _animationClipList.Count - 1);
+        int randomIndex = Random.Range(0, _animationClipList.Count);
         
         _clipDuration = _animationClipList[randomIndex].length;
+        Debug.Log($"Clip from {randomIndex} is {_animationClipList[randomIndex].name}");
         return _animationClipList[randomIndex];
         
     }
