@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using StarterAssets;
 using UnityEngine;
 using UnityEngine.Animations;
+using UnityEngine.InputSystem;
 using UnityEngine.Playables;
 
 [RequireComponent(typeof(Animator))]
@@ -48,8 +49,25 @@ public class PlayableTest : MonoBehaviour
         _graph.Evaluate(Time.deltaTime * _tickRate);
         _animPlayableMixer.SetInputWeight(0, _isAvatarMaskHandled ? 1 : _controllerInputWeightMixer);
         _animPlayableMixer.SetInputWeight(1, 1 - _controllerInputWeightMixer);
+
+        if (Mouse.current.rightButton.wasPressedThisFrame)
+        {
+            Debug.Log("Right Button pressed");
+            Physics.Raycast(transform.position, transform.forward, out RaycastHit hit, 3);
+
+            if (hit.transform.GetComponent<ItemWithPlayable>() != null)
+            {
+                Debug.Log($"Hit {hit.transform.name}");
+                var item = hit.transform.gameObject.GetComponent<ItemWithPlayable>();
+                _animPlayableMixer.DisconnectInput(1);
+                var animationClip = AnimationClipPlayable.Create(_graph,GetItemClip(item));
+                _graph.Connect(animationClip, 0, _animPlayableMixer, 1);
+                _hasToFindIdleClip = false;
+                _hasToTransition = true;
+            }
+        }
         
-        if(!_hasToFindIdleClip && !_hasToTransition && !_hasToFindAnimatorController)
+        if(!_hasToFindIdleClip && !_hasToTransition && !_hasToFindAnimatorController && !_hasToFindItemClip)
         {
             _randomIdleTimer -= Time.deltaTime;
         }
@@ -111,6 +129,14 @@ public class PlayableTest : MonoBehaviour
         
     }
     
+    private AnimationClip GetItemClip(ItemWithPlayable item)
+    {
+        _clipDuration = item.m_animationClip.length;
+        Debug.Log($"Clip from {item} is {item.m_animationClip}");
+        return item.m_animationClip;
+        
+    }
+    
     #endregion
     
     #region Private and Protected
@@ -128,6 +154,7 @@ public class PlayableTest : MonoBehaviour
     [SerializeField] private float _timeBeforeRandomIdle = 4f;
     private float _randomIdleTimer;
     private bool _hasToFindIdleClip;
+    private bool _hasToFindItemClip;
     private bool _hasToTransition;
     private float _clipDuration;
     private bool _hasToFindAnimatorController;
@@ -139,6 +166,10 @@ public class PlayableTest : MonoBehaviour
     private bool _isAvatarMaskHandled;
     [SerializeField] private AvatarMask _upperBodyMask;
     private CharacterController _controller;
+    
+    // Interaction
+    
+    [SerializeField] private KeyCode _interactionInput = KeyCode.Mouse1;
 
 
     #endregion
