@@ -1020,10 +1020,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f5c9c053ec1443ce88ea6ebdcd6621c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.StarterAssets::PlayableTest
-  _animationClip: {fileID: -203655887218126122, guid: 06c863b7ddf57771b889c1a3ca706a49, type: 3}
-  _secondAnimationClip: {fileID: -203655887218126122, guid: 9228b4b7699f8146c9d77c1ca5c15a6a, type: 3}
-  _tickRate: 0
-  _mixerInputWeight: 0
+  _animationClipList:
+  - {fileID: -203655887218126122, guid: 4f14aae80845e133ab2b219d645038cd, type: 3}
+  - {fileID: -203655887218126122, guid: 9479013ff6836c50ebeea0498d587e3b, type: 3}
+  - {fileID: -203655887218126122, guid: 85101eb555189ad8799ec4fe66a2cd9b, type: 3}
+  - {fileID: -203655887218126122, guid: 2b9bada52a595121bbaf13b8bbe27ce4, type: 3}
+  _secondAnimationClip: {fileID: -203655887218126122, guid: 06c863b7ddf57771b889c1a3ca706a49, type: 3}
+  _tickRate: 1
+  _controllerInputWeightMixer: 1
+  _animatorController: {fileID: 9100000, guid: 40db3173a05ae3242b1c182a09b0a183, type: 2}
+  _timeBeforeRandomIdle: 4
+  _transitionDuration: 0.5
 --- !u!1001 &4422616120449859015
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1046,7 +1053,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6062336048975691396, guid: 0a48324b97027a7f298c2b64471b6eef, type: 3}
       propertyPath: m_ApplyRootMotion
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7974601666162076384, guid: 0a48324b97027a7f298c2b64471b6eef, type: 3}
       propertyPath: m_IsActive
