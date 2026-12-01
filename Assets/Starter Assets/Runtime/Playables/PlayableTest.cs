@@ -54,13 +54,61 @@ public class PlayableTest : MonoBehaviour
     private void Update()
     {
         _rigBuilder.SyncLayers();
+        
+        if (Mouse.current.rightButton.wasPressedThisFrame)
+        {
+            _hasToMoveSword = true;
+            if(_animator.GetBool("hasToWithdrawSword"))
+            {
+                _animator.SetBool("hasToWithdrawSword", false);
+                _animator.SetBool("hasToSheatSword", true);
+            }
+            else 
+            {
+                _animator.SetBool("hasToWithdrawSword", true);
+                _animator.SetBool("hasToSheatSword", false);
+            }
+        }
+        
+        var weightArray = _swordConstraints.data.sourceObjects;
+        Vector3 BeltPoint = weightArray[0].transform.position;
+        Vector3 HandPoint = weightArray[1].transform.position;
+        float pointsDistance = (BeltPoint - HandPoint).sqrMagnitude;
+
+        if (_hasToMoveSword)
+        {
+            if(_animator.GetBool("hasToWithdrawSword") &&
+               pointsDistance <= 0.2f)
+            {
+
+                    weightArray.SetWeight(0,1);
+                    weightArray.SetWeight(1, 0);
+                    _swordConstraints.data.sourceObjects = weightArray;
+                
+            }
+            else if (!_animator.GetBool("hasToWithdrawSword") && pointsDistance <= 0.3f)
+            {
+                weightArray.SetWeight(0,0);
+                weightArray.SetWeight(1, 1);
+                _swordConstraints.data.sourceObjects = weightArray;
+            }
+            _hasToMoveSword = false;
+            _graph.Evaluate(Time.deltaTime * _tickRate);    
+        }
+
+        else if (_hasToMoveSword &&
+                 pointsDistance > 0.3f)
+        {
+            _graph.Evaluate(Time.deltaTime * _tickRate);    
+            return;
+        }
             
         _graph.Evaluate(Time.deltaTime * _tickRate);
         _animPlayableMixer.SetInputWeight(0, _isAvatarMaskHandled ? 1 : _controllerInputWeightMixer);
         _animPlayableMixer.SetInputWeight(1, 1 - _controllerInputWeightMixer);
         _animPlayableMixer.SetInputWeight(2, _controllerItemsInputWeightMixer);
 
-        if(!_hasToFindIdleClip && !_hasToTransition && !_hasToFindAnimatorController && !_hasToPlayItemClip)
+        if(!_hasToFindIdleClip && !_hasToTransition && !_hasToFindAnimatorController && !_hasToPlayItemClip && !_hasToMoveSword)
         {
             _randomIdleTimer -= Time.deltaTime;
         }
@@ -164,7 +212,7 @@ public class PlayableTest : MonoBehaviour
             }
         }
         
-        if (_currentItem != null && Mouse.current.rightButton.wasPressedThisFrame)
+        if (_currentItem != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             Debug.Log("Right Button pressed");
             
@@ -273,6 +321,10 @@ public class PlayableTest : MonoBehaviour
     private Quaternion _cameraTargetRotation;
     private ItemWithPlayable _currentItem;
     private RigBuilder _rigBuilder;
+    
+    // Sword sheating and withdrawing
+    [SerializeField] private MultiParentConstraint _swordConstraints;
+    private bool _hasToMoveSword;
 
     #endregion
 }

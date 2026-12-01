@@ -176,7 +176,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Right Click to Interact
+  m_text: Press "E" to Interact
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1327,7 +1327,7 @@ PrefabInstance:
     - target: {fileID: 902163645516000884, guid: a1a802ecaf6775746bb2a929fb554ad8, type: 3}
       propertyPath: Target.TrackingTarget
       value: 
-      objectReference: {fileID: 8338988565591873055}
+      objectReference: {fileID: 1540668208}
     - target: {fileID: 902163645516000884, guid: a1a802ecaf6775746bb2a929fb554ad8, type: 3}
       propertyPath: Target.CustomLookAtTarget
       value: 1
@@ -1394,6 +1394,11 @@ PrefabInstance:
 --- !u!4 &1450561809 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4771748928058495999, guid: 0a48324b97027a7f298c2b64471b6eef, type: 3}
+  m_PrefabInstance: {fileID: 1986913578}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1540668208 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8090251655921357319, guid: 0a48324b97027a7f298c2b64471b6eef, type: 3}
   m_PrefabInstance: {fileID: 1986913578}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1551560208 stripped
@@ -1555,10 +1560,10 @@ MonoBehaviour:
     m_SourceObjects:
       m_Length: 2
       m_Item0:
-        transform: {fileID: 1184814829}
+        transform: {fileID: 1587370043}
         weight: 0
       m_Item1:
-        transform: {fileID: 1587370043}
+        transform: {fileID: 1184814829}
         weight: 1
       m_Item2:
         transform: {fileID: 0}
@@ -1768,6 +1773,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Paladin_J_Nordstrom
       objectReference: {fileID: 0}
+    - target: {fileID: 1253181382731710675, guid: 0a48324b97027a7f298c2b64471b6eef, type: 3}
+      propertyPath: m_Camera
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 2846774981585511921, guid: 0a48324b97027a7f298c2b64471b6eef, type: 3}
       propertyPath: m_Name
       value: Paladin_J_Nordstrom_Shield
@@ -1787,7 +1796,7 @@ PrefabInstance:
     - target: {fileID: 6062336048975691396, guid: 0a48324b97027a7f298c2b64471b6eef, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 9100000, guid: 40db3173a05ae3242b1c182a09b0a183, type: 2}
+      objectReference: {fileID: 0}
     - target: {fileID: 6062336048975691396, guid: 0a48324b97027a7f298c2b64471b6eef, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
@@ -1906,7 +1915,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1986913579}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9f5c9c053ec1443ce88ea6ebdcd6621c, type: 3}
   m_Name: 
@@ -1928,6 +1937,7 @@ MonoBehaviour:
   _approachSpeed: 1.5
   _turnSpeed: 540
   _arrivalAngle: 10
+  _swordConstraints: {fileID: 1710351636}
 --- !u!1 &2083261192
 GameObject:
   m_ObjectHideFlags: 0
@@ -2230,6 +2240,7 @@ MonoBehaviour:
   _approachSpeed: 1.5
   _turnSpeed: 540
   _arrivalAngle: 10
+  _swordConstraints: {fileID: 0}
 --- !u!1001 &4422616120449859015
 PrefabInstance:
   m_ObjectHideFlags: 0
