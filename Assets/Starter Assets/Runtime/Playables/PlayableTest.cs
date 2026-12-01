@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using StarterAssets;
 using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.InputSystem;
 using UnityEngine.Playables;
+using Random = UnityEngine.Random;
 
 [RequireComponent(typeof(Animator))]
 public class PlayableTest : MonoBehaviour
@@ -156,6 +158,23 @@ public class PlayableTest : MonoBehaviour
                 _backToAnimControllerTimer = 0f;
             }
         }
+        
+        if (_currentItem != null && Mouse.current.rightButton.wasPressedThisFrame)
+        {
+            Debug.Log("Right Button pressed");
+            
+                _targetPosition = _currentItem.m_targetPoint.position;
+                _lookAtPosition = _currentItem.m_targetPoint.position;
+                _thirdPersonController.Speed = 0;
+                _cameraTargetRotation = _thirdPersonController.CinemachineCameraTarget.transform.rotation;
+                _thirdPersonController.enabled = false; 
+                _animPlayableMixer.DisconnectInput(2);
+                _itemAnimationClip = AnimationClipPlayable.Create(_graph,GetItemClip(_currentItem));
+                _itemAnimationClip.Pause();
+                _graph.Connect(_itemAnimationClip, 0, _animPlayableMixer, 2);
+                _hasToFindIdleClip = false;
+                _hasToPlayItemClip = true;
+        }   
     }
     
     private void LateUpdate()
@@ -164,27 +183,14 @@ public class PlayableTest : MonoBehaviour
             _thirdPersonController.CinemachineCameraTarget.transform.rotation = _cameraTargetRotation;
     }
 
-    private void OnTriggerStay(Collider other)
+    private void OnTriggerEnter(Collider other)
     {
-        if (Mouse.current.rightButton.wasPressedThisFrame)
-        {
-            Debug.Log("Right Button pressed");
-            
-            if (other.TryGetComponent(out ItemWithPlayable item))
-            {
-                _targetPosition = item.m_targetPoint.position;
-                _lookAtPosition = item.m_targetPoint.position;
-                _thirdPersonController.Speed = 0;
-                _cameraTargetRotation = _thirdPersonController.CinemachineCameraTarget.transform.rotation;
-                _thirdPersonController.enabled = false; 
-                _animPlayableMixer.DisconnectInput(2);
-                _itemAnimationClip = AnimationClipPlayable.Create(_graph,GetItemClip(item));
-                _itemAnimationClip.Pause();
-                _graph.Connect(_itemAnimationClip, 0, _animPlayableMixer, 2);
-                _hasToFindIdleClip = false;
-                _hasToPlayItemClip = true;
-            }
-        }
+        if(other.TryGetComponent(out ItemWithPlayable item)) _currentItem = item;
+    }
+
+    private void OnTriggerExit(Collider other)
+    {
+        if(other.TryGetComponent(out ItemWithPlayable item) && item == _currentItem) _currentItem = null;
     }
 
     private bool RotateTowards(Vector3 direction)
@@ -260,6 +266,7 @@ public class PlayableTest : MonoBehaviour
     [SerializeField] private float _turnSpeed = 540f;
     [SerializeField] private float _arrivalAngle = 10f;
     private Quaternion _cameraTargetRotation;
+    private ItemWithPlayable _currentItem;
 
     #endregion
 }
