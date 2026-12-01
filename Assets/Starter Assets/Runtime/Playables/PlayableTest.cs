@@ -107,9 +107,12 @@ public class PlayableTest : MonoBehaviour
                 {
                     Vector3 toItem = _lookAtPosition - transform.position;
                     toItem.y = 0;
-                    if (RotateTowards(toItem))
+                    RotateTowards(toItem);
+                    bool isFacingItem = Vector3.Angle(transform.forward, toItem) <= _arrivalAngle;
+                    if (isFacingItem)
                     {
                         _hasReachedTarget = true;
+                        _animator.SetFloat("Speed", 0f);
                         _thirdPersonController.MoveSpeed = 2f;
                         _thirdPersonController.enabled = true; 
                         _itemAnimationClip.SetTime(0);
@@ -153,16 +156,26 @@ public class PlayableTest : MonoBehaviour
                 _backToAnimControllerTimer = 0f;
             }
         }
-        
+    }
+    
+    private void LateUpdate()
+    {
+        if (!_thirdPersonController.enabled)
+            _thirdPersonController.CinemachineCameraTarget.transform.rotation = _cameraTargetRotation;
+    }
+
+    private void OnTriggerStay(Collider other)
+    {
         if (Mouse.current.rightButton.wasPressedThisFrame)
         {
             Debug.Log("Right Button pressed");
             
-            if (Physics.Raycast(new Vector3(0.5f, 0.5f, 0f) + transform.position, transform.forward, out RaycastHit hit, 3) && hit.collider.TryGetComponent(out ItemWithPlayable item))
+            if (other.TryGetComponent(out ItemWithPlayable item))
             {
                 _targetPosition = item.m_targetPoint.position;
                 _lookAtPosition = item.m_targetPoint.position;
                 _thirdPersonController.Speed = 0;
+                _cameraTargetRotation = _thirdPersonController.CinemachineCameraTarget.transform.rotation;
                 _thirdPersonController.enabled = false; 
                 _animPlayableMixer.DisconnectInput(2);
                 _itemAnimationClip = AnimationClipPlayable.Create(_graph,GetItemClip(item));
@@ -245,6 +258,8 @@ public class PlayableTest : MonoBehaviour
     private Vector3 _lookAtPosition;
     [SerializeField] private float _approachSpeed = 1.5f;
     [SerializeField] private float _turnSpeed = 540f;
+    [SerializeField] private float _arrivalAngle = 10f;
+    private Quaternion _cameraTargetRotation;
 
     #endregion
 }
