@@ -55,7 +55,7 @@ public class PlayableTest : MonoBehaviour
     {
         _rigBuilder.SyncLayers();
         
-        if (Mouse.current.rightButton.wasPressedThisFrame)
+        if (Mouse.current.rightButton.wasPressedThisFrame && !_hasToMoveSword)
         {
             _hasToMoveSword = true;
             if(_animator.GetBool("hasToWithdrawSword"))
@@ -78,7 +78,7 @@ public class PlayableTest : MonoBehaviour
         if (_hasToMoveSword)
         {
             if(_animator.GetBool("hasToWithdrawSword") &&
-               pointsDistance <= 0.2f)
+               pointsDistance <= 0.3f)
             {
 
                     weightArray.SetWeight(0,1);
@@ -86,13 +86,13 @@ public class PlayableTest : MonoBehaviour
                     _swordConstraints.data.sourceObjects = weightArray;
                 
             }
-            else if (!_animator.GetBool("hasToWithdrawSword") && pointsDistance <= 0.3f)
+            else if (pointsDistance <= 0.3f)
             {
                 weightArray.SetWeight(0,0);
                 weightArray.SetWeight(1, 1);
                 _swordConstraints.data.sourceObjects = weightArray;
             }
-            _hasToMoveSword = false;
+            
             _graph.Evaluate(Time.deltaTime * _tickRate);    
         }
 
@@ -102,6 +102,8 @@ public class PlayableTest : MonoBehaviour
             _graph.Evaluate(Time.deltaTime * _tickRate);    
             return;
         }
+        
+        _hasToMoveSword = false;
             
         _graph.Evaluate(Time.deltaTime * _tickRate);
         _animPlayableMixer.SetInputWeight(0, _isAvatarMaskHandled ? 1 : _controllerInputWeightMixer);
