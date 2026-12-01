@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using StarterAssets;
 using UnityEngine;
 using UnityEngine.Animations;
+using UnityEngine.Animations.Rigging;
 using UnityEngine.InputSystem;
 using UnityEngine.Playables;
 using Random = UnityEngine.Random;
@@ -15,6 +16,7 @@ public class PlayableTest : MonoBehaviour
     private void Awake()
     {
         _animator = GetComponent<Animator>();
+        _rigBuilder = GetComponent<RigBuilder>();
         
     }
     void Start()
@@ -42,7 +44,8 @@ public class PlayableTest : MonoBehaviour
         _animPlayableMixer.SetInputWeight(1, 0);
         
         outputPlayable.SetSourcePlayable(_animPlayableMixer);
-        
+
+        _rigBuilder.Build(_graph);
         _graph.Play();
         
         _randomIdleTimer = _timeBeforeRandomIdle;
@@ -50,6 +53,8 @@ public class PlayableTest : MonoBehaviour
 
     private void Update()
     {
+        _rigBuilder.SyncLayers();
+            
         _graph.Evaluate(Time.deltaTime * _tickRate);
         _animPlayableMixer.SetInputWeight(0, _isAvatarMaskHandled ? 1 : _controllerInputWeightMixer);
         _animPlayableMixer.SetInputWeight(1, 1 - _controllerInputWeightMixer);
@@ -267,6 +272,7 @@ public class PlayableTest : MonoBehaviour
     [SerializeField] private float _arrivalAngle = 10f;
     private Quaternion _cameraTargetRotation;
     private ItemWithPlayable _currentItem;
+    private RigBuilder _rigBuilder;
 
     #endregion
 }
